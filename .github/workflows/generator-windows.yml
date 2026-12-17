@@ -287,8 +287,8 @@ jobs:
         run: |
           flutter doctor -v
           flutter precache --windows
-          Invoke-WebRequest -Uri "https://github.com" -OutFile windows-x64-release.zip
-          Expand-Archive -Path windows-x64-release.zip -DestinationPath windows-x64-release
+          curl.exe -L "https://github.com" -o windows-x64-release.zip
+          Expand-Archive -Path windows-x64-release.zip -DestinationPath windows-x64-release -Force
           Copy-Item -Path "windows-x64-release\*" -Destination "$env:FLUTTER_ROOT\bin\cache\artifacts\engine\windows-x64-release\" -Recurse -Force
 
       - name: Patch flutter
