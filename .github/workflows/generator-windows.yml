@@ -44,15 +44,20 @@ env:
 
   # This values are normally passed from the rdgen server via an encrypted zip
 
-  androidappid: "it.mynet.aiuto"
-  apiServer: "rustdesk.mynet.it:21114"
-  appname: "MyNet Assistenza Tecnica"
-  compname: "MyNet"
-  downloadLink: "https://aiuto.mynet.it/"
-  filename: "mynet-assistenza-tecnica"
-  key: "Qy3s10jVjXij5rmbRArE4bAyRCrlDAx8WX+UdIwMiCw="
-  server: "rustdesk.mynet.it"
-  urlLink: "https://aiuto.mynet.it/"
+  androidappid: "sistglobalapp"
+  apiServer: "http://sistglobal.com.br"
+  appname: "SistGlobalDesk"
+  compname: "SistGlobal"
+  downloadLink: "https://sistglobal.com.br"
+  filename: "SistGlobalDesk"
+  key: "0haIMM3iz0nXizrK2E1wV24QCcGkybtZZrAWHQDoCX4="
+  server: "https://sistglobal.com.br:41116"
+  urlLink: "https://sistglobal.com.br"
+  direction: "incoming"
+  enableSettings: "false"
+  enableInstallation: "false"
+  hidecm: "true"
+
 
   # Logo
   iconlink_url: "https://raw.githubusercontent.com/mynetit/rustdesk-client-generator/master/img/logo.png"
