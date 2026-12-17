@@ -284,10 +284,12 @@ jobs:
 
       # https://github.com
       - name: Replace engine with rustdesk custom flutter engine
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          flutter doctor -v
+          flutter doctor -v; $global:LASTEXITCODE = 0
           flutter precache --windows
-          curl.exe -L "https://github.com" -o windows-x64-release.zip
+          gh release download main --repo rustdesk/engine --pattern "windows-x64-release.zip" --clobber
           Expand-Archive -Path windows-x64-release.zip -DestinationPath windows-x64-release -Force
           Copy-Item -Path "windows-x64-release\*" -Destination "$env:FLUTTER_ROOT\bin\cache\artifacts\engine\windows-x64-release\" -Recurse -Force
 
