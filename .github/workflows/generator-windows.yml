@@ -232,7 +232,7 @@ jobs:
       - name: Replace custom logo and icon
         shell: bash
         run: |
-          curl -fsSL "https://githubusercontent.com{{ github.repository }}/master/img/logo.png" -o custom_logo.png || curl -fsSL "https://githubusercontent.com{{ github.repository }}/main/img/logo.png" -o custom_logo.png
+          curl -fsSL -H "Authorization: token ${{ github.token }}" "https://githubusercontent.com{{ github.repository }}/master/img/logo.png" -o custom_logo.png || curl -fsSL -H "Authorization: token ${{ github.token }}" "https://githubusercontent.com{{ github.repository }}/main/img/logo.png" -o custom_logo.png
           if [ -f custom_logo.png ]; then
             cp -f custom_logo.png ./flutter/assets/icon.png
             cp -f custom_logo.png ./res/icon.png
