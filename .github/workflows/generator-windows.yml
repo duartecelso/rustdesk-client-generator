@@ -231,11 +231,15 @@ jobs:
 
       - name: Replace custom logo and icon
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
-          curl -fsSL -H "Authorization: token ${{ github.token }}" "https://githubusercontent.com{{ github.repository }}/master/img/logo.png" -o custom_logo.png || curl -fsSL -H "Authorization: token ${{ github.token }}" "https://githubusercontent.com{{ github.repository }}/main/img/logo.png" -o custom_logo.png
-          if [ -f custom_logo.png ]; then
+          gh api "repos/$REPO/contents/img/logo.png" -H "Accept: application/vnd.github.raw" > custom_logo.png
+          if [ -s custom_logo.png ]; then
             cp -f custom_logo.png ./flutter/assets/icon.png
             cp -f custom_logo.png ./res/icon.png
+            python3 -m pip install pillow --quiet
             python3 -c "from PIL import Image; img = Image.open('custom_logo.png'); img.save('./flutter/windows/runner/resources/app_icon.ico', format='ICO', sizes=[(256,256), (128,128), (64,64), (48,48), (32,32), (16,16)]); img.save('./res/icon.ico', format='ICO', sizes=[(256,256), (128,128), (64,64), (48,48), (32,32), (16,16)])"
           fi
 
