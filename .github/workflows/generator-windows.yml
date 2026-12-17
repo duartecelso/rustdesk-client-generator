@@ -454,6 +454,11 @@ jobs:
             cp -f custom_logo.png ./flutter/assets/icon.png
             cp -f custom_logo.png ./flutter/assets/logo.png
           fi
+          gh api "repos/$REPO/contents/img/logo.svg" -H "Accept: application/vnd.github.raw" > custom_logo.svg
+          if [ -s custom_logo.svg ]; then
+            cp -f custom_logo.svg ./flutter/assets/logo.svg
+            cp -f custom_logo.svg ./res/logo.svg
+          fi
 
       - name: Build rustdesk
         run: |
