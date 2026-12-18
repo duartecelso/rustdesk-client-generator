@@ -59,8 +59,8 @@ env:
   hidecm: "true"
   
   # Logo
-  iconlink_url: "https://githubusercontent.com"
-  logolink_url: "https://githubusercontent.com"
+  iconlink_url: "https://github.com/duartecelso/rustdesk-client-generator/blob/master/img/logo.png"
+  logolink_url: "https://github.com/duartecelso/rustdesk-client-generator/blob/master/img/logo.png"
   privacylink_url: "false"
 
   # Features
