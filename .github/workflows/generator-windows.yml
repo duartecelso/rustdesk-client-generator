@@ -57,7 +57,7 @@ env:
   enableSettings: "false"
   enableInstallation: "false"
   hidecm: "true"
-
+  
 
   # Logo
   iconlink_url: "https://raw.githubusercontent.com/mynetit/rustdesk-client-generator/master/img/logo.png"
@@ -477,6 +477,24 @@ jobs:
           else
             echo "Aviso: img/logo.svg não encontrado no repositório."
           fi
+
+          # Remove por completo a caixa rosa de aviso de UAC / botão Instalar da barra lateral
+          python3 -c "
+          import glob, re
+
+          for path in glob.glob('./flutter/lib/**/*.dart', recursive=True):
+              with open(path, 'r', encoding='utf-8') as f:
+                  content = f.read()
+              
+              # Procura pela chave de tradução do aviso de UAC e força o widget a não ser exibido
+              if 'Due to UAC' in content or 'uac_tip' in content or 'install_tip' in content:
+                  print('Modificando arquivo:', path)
+                  # Substitui a condição de exibição do card de UAC/Instalação para falso
+                  new_content = re.sub(r'bool\s+get\s+showUacTip\s*=>[^;]+;', 'bool get showUacTip => false;', content)
+                  new_content = new_content.replace('!isInstalled', 'false')
+                  with open(path, 'w', encoding='utf-8') as f:
+                      f.write(new_content)
+          "
 
       - name: Build rustdesk
         run: |
