@@ -59,8 +59,8 @@ env:
   hidecm: "true"
   
   # Logo
-  iconlink_url: "https://github.com/duartecelso/rustdesk-client-generator/blob/master/img/logo.png"
-  logolink_url: "https://github.com/duartecelso/rustdesk-client-generator/blob/master/img/logo.png"
+  iconlink_url: "https://raw.githubusercontent.com/duartecelso/rustdesk-client-generator/refs/heads/master/img/logo.png"
+  logolink_url: "https://raw.githubusercontent.com/duartecelso/rustdesk-client-generator/refs/heads/master/img/logo.png"
   privacylink_url: "false"
 
   # Features
@@ -427,56 +427,9 @@ jobs:
           REPO: ${{ github.repository }}
           REF: ${{ github.ref_name }}
         run: |
-          gh api "repos/$REPO/contents/img/logo.png?ref=$REF" -H "Accept: application/vnd.github.raw" > custom_logo.png || rm -f custom_logo.png
-          if [ -s custom_logo.png ]; then
-            python3 -m pip install pillow --quiet
-            python3 -c "
-          import base64
-          from PIL import Image
-
-          img = Image.open('custom_logo.png').convert('RGBA')
-          sizes = [(256,256), (128,128), (64,64), (48,48), (32,32), (16,16)]
-          img.save('./res/icon.ico', format='ICO', sizes=sizes)
-          img.save('./res/tray-icon.ico', format='ICO', sizes=sizes)
-          img.save('./flutter/windows/runner/resources/app_icon.ico', format='ICO', sizes=sizes)
-
-          with open('custom_logo.png', 'rb') as f:
-              b64 = base64.b64encode(f.read()).decode('utf-8')
-          w, h = img.size
-          svg_content = f'<svg xmlns=\"http://w3.org\" width=\"{w}\" height=\"{h}\" viewBox=\"0 0 {w} {h}\"><image href=\"data:image/png;base64,{b64}\" width=\"{w}\" height=\"{h}\"/></svg>'
-
-          # Sobrescreve TODOS os arquivos logo.svg que existirem no projeto
-          import os
-          for root, dirs, files in os.walk('.'):
-              for file in files:
-                  if file.lower() == 'logo.svg':
-                      path = os.path.join(root, file)
-                      print('Substituindo SVG:', path)
-                      with open(path, 'w') as f:
-                          f.write(svg_content)
-                  elif file.lower() in ['logo.png', 'icon.png', 'tray-icon.png', 'app_icon.png']:
-                      path = os.path.join(root, file)
-                      print('Substituindo PNG:', path)
-                      img.save(path, format='PNG')
-          "
-          else
-            echo "Erro: img/logo.png não encontrado no repositório!"
-            exit 1
-          fi
-
-          # Substitui qualquer menção a MyNet no código-fonte (Dart, Rust e traduções)
-          find ./flutter/lib ./src -type f \( -name "*.dart" -o -name "*.rs" \) -exec sed -i 's/MyNet Assistenza Tecnica/SistGlobalDesk/g' {} +
-          find ./flutter/lib ./src -type f \( -name "*.dart" -o -name "*.rs" \) -exec sed -i 's/MyNet/SistGlobalDesk/g' {} +
-
-          gh api "repos/$REPO/contents/img/logo.svg?ref=$REF" -H "Accept: application/vnd.github.raw" > custom_logo.svg || rm -f custom_logo.svg
-          if [ -s custom_logo.svg ]; then
-            cp -f custom_logo.svg ./flutter/assets/logo.svg
-            cp -f custom_logo.svg ./res/logo.svg
-          else
-            echo "Aviso: img/logo.svg não encontrado no repositório."
-          fi
-
-          # Remove por completo a caixa rosa de aviso de UAC / botão Instalar da barra lateral
+      - name: Hide UAC pink box
+        shell: bash
+        run: |
           python3 -c "
           import glob, re
 
@@ -484,10 +437,8 @@ jobs:
               with open(path, 'r', encoding='utf-8') as f:
                   content = f.read()
               
-              # Procura pela chave de tradução do aviso de UAC e força o widget a não ser exibido
               if 'Due to UAC' in content or 'uac_tip' in content or 'install_tip' in content:
                   print('Modificando arquivo:', path)
-                  # Substitui a condição de exibição do card de UAC/Instalação para falso
                   new_content = re.sub(r'bool\s+get\s+showUacTip\s*=>[^;]+;', 'bool get showUacTip => false;', content)
                   new_content = new_content.replace('!isInstalled', 'false')
                   with open(path, 'w', encoding='utf-8') as f:
