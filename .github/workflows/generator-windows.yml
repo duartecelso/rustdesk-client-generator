@@ -443,19 +443,32 @@ jobs:
           if [ -s custom_logo.png ]; then
             python3 -m pip install pillow --quiet
             python3 -c "
+          import base64
           from PIL import Image
+
           img = Image.open('custom_logo.png').convert('RGBA')
           sizes = [(256,256), (128,128), (64,64), (48,48), (32,32), (16,16)]
           img.save('./res/icon.ico', format='ICO', sizes=sizes)
           img.save('./res/tray-icon.ico', format='ICO', sizes=sizes)
           img.save('./flutter/windows/runner/resources/app_icon.ico', format='ICO', sizes=sizes)
+
+          # Cria um logo.svg embutindo o PNG em Base64 para substituir o logo 'My' do Flutter
+          with open('custom_logo.png', 'rb') as f:
+              b64 = base64.b64encode(f.read()).decode('utf-8')
+          w, h = img.size
+          svg_content = f'<svg xmlns=\"http://w3.org\" width=\"{w}\" height=\"{h}\" viewBox=\"0 0 {w} {h}\"><image href=\"data:image/png;base64,{b64}\" width=\"{w}\" height=\"{h}\"/></svg>'
+          with open('./flutter/assets/logo.svg', 'w') as f:
+              f.write(svg_content)
+          with open('./res/logo.svg', 'w') as f:
+              f.write(svg_content)
           "
             cp -f custom_logo.png ./res/icon.png
             cp -f custom_logo.png ./res/tray-icon.png
             cp -f custom_logo.png ./flutter/assets/icon.png
             cp -f custom_logo.png ./flutter/assets/logo.png
           else
-            echo "Aviso: img/logo.png não encontrado no repositório."
+            echo "Erro: img/logo.png não encontrado no repositório!"
+            exit 1
           fi
 
           gh api "repos/$REPO/contents/img/logo.svg?ref=$REF" -H "Accept: application/vnd.github.raw" > custom_logo.svg || rm -f custom_logo.svg
