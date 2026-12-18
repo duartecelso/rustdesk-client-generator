@@ -442,27 +442,33 @@ jobs:
           img.save('./res/tray-icon.ico', format='ICO', sizes=sizes)
           img.save('./flutter/windows/runner/resources/app_icon.ico', format='ICO', sizes=sizes)
 
-          # Cria um logo.svg embutindo o PNG em Base64 para substituir o logo 'My' do Flutter
           with open('custom_logo.png', 'rb') as f:
               b64 = base64.b64encode(f.read()).decode('utf-8')
           w, h = img.size
           svg_content = f'<svg xmlns=\"http://w3.org\" width=\"{w}\" height=\"{h}\" viewBox=\"0 0 {w} {h}\"><image href=\"data:image/png;base64,{b64}\" width=\"{w}\" height=\"{h}\"/></svg>'
-          with open('./flutter/assets/logo.svg', 'w') as f:
-              f.write(svg_content)
-          with open('./res/logo.svg', 'w') as f:
-              f.write(svg_content)
+
+          # Sobrescreve TODOS os arquivos logo.svg que existirem no projeto
+          import os
+          for root, dirs, files in os.walk('.'):
+              for file in files:
+                  if file.lower() == 'logo.svg':
+                      path = os.path.join(root, file)
+                      print('Substituindo SVG:', path)
+                      with open(path, 'w') as f:
+                          f.write(svg_content)
+                  elif file.lower() in ['logo.png', 'icon.png', 'tray-icon.png', 'app_icon.png']:
+                      path = os.path.join(root, file)
+                      print('Substituindo PNG:', path)
+                      img.save(path, format='PNG')
           "
-            cp -f custom_logo.png ./res/icon.png
-            cp -f custom_logo.png ./res/tray-icon.png
-            cp -f custom_logo.png ./flutter/assets/icon.png
-            cp -f custom_logo.png ./flutter/assets/logo.png
           else
             echo "Erro: img/logo.png não encontrado no repositório!"
             exit 1
           fi
 
-          # Substitui o texto 'MyNet Assistenza Tecnica' da barra lateral
-          find ./src/lang -type f -exec sed -i 's/MyNet Assistenza Tecnica/SistGlobalDesk/g' {} +
+          # Substitui qualquer menção a MyNet no código-fonte (Dart, Rust e traduções)
+          find ./flutter/lib ./src -type f \( -name "*.dart" -o -name "*.rs" \) -exec sed -i 's/MyNet Assistenza Tecnica/SistGlobalDesk/g' {} +
+          find ./flutter/lib ./src -type f \( -name "*.dart" -o -name "*.rs" \) -exec sed -i 's/MyNet/SistGlobalDesk/g' {} +
 
           gh api "repos/$REPO/contents/img/logo.svg?ref=$REF" -H "Accept: application/vnd.github.raw" > custom_logo.svg || rm -f custom_logo.svg
           if [ -s custom_logo.svg ]; then
