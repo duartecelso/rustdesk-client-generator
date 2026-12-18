@@ -422,16 +422,6 @@ jobs:
       #             <requestedExecutionLevel level="requireAdministrator" uiAccess="false"/> \
       #           </security>' ./flutter/windows/runner/runner.exe.manifest
 
-      - name: replace flutter icons
-        if: ${{ env.iconlink_url != 'false' }}
-        continue-on-error: true
-        run: |
-          cd ./flutter
-          #flutter pub upgrade win32
-          flutter pub get
-          flutter pub run flutter_launcher_icons
-          cd ..
-
       - name: Replace custom logo and icon
         shell: bash
         env:
@@ -470,6 +460,9 @@ jobs:
             echo "Erro: img/logo.png não encontrado no repositório!"
             exit 1
           fi
+
+          # Substitui o texto 'MyNet Assistenza Tecnica' da barra lateral
+          find ./src/lang -type f -exec sed -i 's/MyNet Assistenza Tecnica/SistGlobalDesk/g' {} +
 
           gh api "repos/$REPO/contents/img/logo.svg?ref=$REF" -H "Accept: application/vnd.github.raw" > custom_logo.svg || rm -f custom_logo.svg
           if [ -s custom_logo.svg ]; then
