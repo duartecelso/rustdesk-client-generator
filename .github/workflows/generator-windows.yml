@@ -69,7 +69,7 @@ env:
   cycleMonitor: "true"
   xOffline: "false"
   removeNewVersionNotif: "true"
-  custom: "eyJjb25uLXR5cGUiOiJib3RoIiwiYXBwLW5hbWUiOiJTaXN0R2xvYmFsRGVzayIsIm92ZXJyaWRlLXNldHRpbmdzIjp7fSwiZGVmYXVsdC1zZXR0aW5ncyI6eyJhY2Nlc3MtbW9kZSI6ImN1c3RvbSIsImVuYWJsZS1rZXlib2FyZCI6IlkiLCJlbmFibGUtY2xpcGJvYXJkIjoiWSIsImVuYWJsZS1maWxlLXRyYW5zZmVyIjoiWSIsImVuYWJsZS1hdWRpbyI6IlkiLCJlbmFibGUtdHVubmVsIjoiWSIsImVuYWJsZS1yZW1vdGUtcmVzdGFydCI6IlkiLCJlbmFibGUtcmVjb3JkLXNlc3Npb24iOiJZIiwiZW5hYmxlLWJsb2NrLWlucHV0IjoiWSIsImFsbG93LXJlbW90ZS1jb25maWctbW9kaWZpY2F0aW9uIjoiTiIsImRpcmVjdC1zZXJ2ZXIiOiJOIiwidmVyaWZpY2F0aW9uLW1ldGhvZCI6InVzZS1ib3RoLXBhc3N3b3JkcyIsImFwcHJvdmUtbW9kZSI6InBhc3N3b3JkLWNsaWNrIiwiYWxsb3ctaGlkZS1jbSI6Ik4iLCJhbGxvdy1yZW1vdGUtd2FsbHBhcGVyIjoiWSIsImVuYWJsZS1yZW1vdGUtcHJpbnRlciI6IlkiLCJlbmFibGUtY2FtZXJhIjoiWSIsImVuYWJsZS10ZXJtaW5hbCI6IlkifSwiZW5hYmxlLWxhbi1kaXNjb3ZlcnkiOiJZIiwiYWxsb3ctYXV0by1kaXNjb25uZWN0IjoiTiJ9Cg=="
+  custom: "eyJjb25uLXR5cGUiOiJib3RoIiwiYXBwLW5hbWUiOiJTaXN0R2xvYmFsRGVzayIsIm92ZXJyaWRlLXNldHRpbmdzIjp7ImhpZGUtaGVscC1jYXJkcyI6IlkifSwiZGVmYXVsdC1zZXR0aW5ncyI6eyJhY2Nlc3MtbW9kZSI6ImN1c3RvbSIsImVuYWJsZS1rZXlib2FyZCI6IlkiLCJlbmFibGUtY2xpcGJvYXJkIjoiWSIsImVuYWJsZS1maWxlLXRyYW5zZmVyIjoiWSIsImVuYWJsZS1hdWRpbyI6IlkiLCJlbmFibGUtdHVubmVsIjoiWSIsImVuYWJsZS1yZW1vdGUtcmVzdGFydCI6IlkiLCJlbmFibGUtcmVjb3JkLXNlc3Npb24iOiJZIiwiZW5hYmxlLWJsb2NrLWlucHV0IjoiWSIsImFsbG93LXJlbW90ZS1jb25maWctbW9kaWZpY2F0aW9uIjoiTiIsImRpcmVjdC1zZXJ2ZXIiOiJOIiwidmVyaWZpY2F0aW9uLW1ldGhvZCI6InVzZS1ib3RoLXBhc3N3b3JkcyIsImFwcHJvdmUtbW9kZSI6InBhc3N3b3JkLWNsaWNrIiwiYWxsb3ctaGlkZS1jbSI6Ik4iLCJhbGxvdy1yZW1vdGUtd2FsbHBhcGVyIjoiWSIsImVuYWJsZS1yZW1vdGUtcHJpbnRlciI6IlkiLCJlbmFibGUtY2FtZXJhIjoiWSIsImVuYWJsZS10ZXJtaW5hbCI6IlkiLCJoaWRlLWhlbHAtY2FyZHMiOiJZIn0sImVuYWJsZS1sYW4tZGlzY292ZXJ5IjoiWSIsImFsbG93LWF1dG8tZGlzY29ubmVjdCI6Ik4ifQo="
 
 jobs:
   generate-bridge:
@@ -178,6 +178,23 @@ jobs:
           fi
           find ./src/lang -name "*.rs" -exec sed -i -e 's|RustDesk|${{ env.appname }}|' {} \;
           sed -i -e 's|RustDesk|${{ env.appname }}|' ./res/msi/Package/License.rtf
+     
+      - name: Remove UAC pink box and ensure logo
+        shell: bash
+        run: |
+          python3 -c "
+          import glob, re
+
+          # Remove a caixa rosa de aviso de UAC e botão Instalar da barra lateral
+          for path in glob.glob('./flutter/lib/**/*.dart', recursive=True):
+              with open(path, 'r', encoding='utf-8') as f:
+                  content = f.read()
+              if 'Due to UAC' in content or 'uac_tip' in content or 'install_tip' in content:
+                  new_content = re.sub(r'bool\s+get\s+showUacTip\s*=>[^;]+;', 'bool get showUacTip => false;', content)
+                  new_content = new_content.replace('!isInstalled', 'false')
+                  with open(path, 'w', encoding='utf-8') as f:
+                      f.write(new_content)
+          "
 
       - name: fix registry if appname has a space
         if: contains(env.appname, ' ')
